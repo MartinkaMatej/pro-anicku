@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="65001">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>❤M&A❤️</title>
+<link rel="icon" type="image/png" href="C:\Users\User\OneDrive\Desktop\web pre aničku\Pre anicku web okina.png">
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  height: 100%;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(-45deg, #ffe6eb, #ffcce0, #ffd1f0, #ffe6f2);
+  background-size: 400% 400%;
+  animation: gradientBG 15s ease infinite;
+  color: #803344;
+  text-align: center;
+}
+@keyframes gradientBG {
+  0% {background-position:0% 50%;}
+  50% {background-position:100% 50%;}
+  100% {background-position:0% 50%;}
+}
+h1 { font-size: 2.5rem; margin-top: 30px; animation: pulseText 2s infinite; }
+@keyframes pulseText { 0%,100% { transform: scale(1); color: #ff6b81;} 50% { transform: scale(1.1); color: #ff4d6d;} }
+
+.page {
+  display: none;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.5s ease;
+  padding: 20px;
+  min-height: 80vh;
+}
+.page.active { display: block; opacity: 1; transform: translateY(0); }
+
+#quiz-question { font-size: 1.5rem; margin: 20px 0; }
+#quiz-answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+.quiz-answer {
+  background-color: #f6b0b8;
+  padding: 20px;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: all 0.3s ease;
+}
+.quiz-answer:hover { transform: scale(1.05); background-color: #f38a96; }
+
+#score { margin-top: 15px; font-size: 1.2rem; font-weight: bold; }
+#countdown-text { font-size: 1.5rem; margin: 20px 0; }
+
+button {
+  margin: 15px auto;
+  padding: 15px 30px;
+  font-size: 1rem;
+  border: none;
+  border-radius: 12px;
+  background-color: #f6b0b8;
+  color: #803344;
+  cursor: pointer;
+  transition: transform 0.3s ease, background-color 0.3s ease;
+}
+button:hover { transform: scale(1.1); background-color: #f38a96; }
+
+#likeBtn {
+  width:150px; height:150px;
+  font-size:50px; line-height:150px;
+  border-radius:50%; background-color:#ff4d6d; color:white;
+  cursor:pointer; user-select:none; display:inline-block; transition:transform 0.1s;
+}
+
+#likeStatus {
+  opacity:0;
+  transition: opacity 0.5s;
+  font-size:1.3rem;
+  margin-top:10px;
+}
+
+@media (max-width:600px){
+  #quiz-answers { grid-template-columns: 1fr; }
+  h1 { font-size: 2rem; }
+  #quiz-question { font-size: 1.2rem; }
+  .quiz-answer { font-size: 1rem; padding: 15px; }
+  #countdown-text { font-size: 1.2rem; }
+  #likeBtn { width:120px; height:120px; font-size:40px; line-height:120px; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div id="home" class="page active">
+    <h1>💗Tohle je pro tebe lásko💗</h1>
+    <p>💌Snad se ti tady bude líbit💌</p>
+    <button onclick="showPage('quiz')">Kvíz</button>
+    <button onclick="showPage('countdown')">Odpočet</button>
+    <button onclick="showPage('like')">Srdce ❤️</button>
+  </div>
+
+  <div id="quiz" class="page">
+    <h2>Kvíz</h2>
+    <p id="quiz-question"></p>
+    <div id="quiz-answers"></div>
+    <p id="score">Skóre: 0 | Streak: 0 | Čas: <span id="time-left">7</span>s</p>
+    <button onclick="showPage('home')">Zpět</button>
+  </div>
+
+  <div id="countdown" class="page">
+    <h2>Odpočet</h2>
+    <p id="countdown-text"></p>
+    <button onclick="showPage('home')">Zpět</button>
+  </div>
+
+  <div id="like" class="page">
+    <h2>Drž srdce ❤️</h2>
+    <p>Podrž tlačítko 5 sekund, aby se poslalo SRDÍČKO</p>
+    <div id="likeBtn">❤️</div>
+    <p id="likeStatus"></p>
+    <button onclick="showPage('home')">Zpět</button>
+  </div>
+</div>
+
+<script>
+// přepínání stránek
+function showPage(pageId){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+}
+
+// ---------- Kvíz ----------
+const quizQuestions = [
+  { question: "Kdy jsme se poprvé potkali?", answers: ["28.12.2024","18.11.2008","9.5.2008","5.8.2024"], correct: 0 },
+  { question: "Maťovo oblíbené jídlo?", answers: ["Pizza","Burger","Sushi","Špagety"], correct: 2 },
+  { question: "Kdo nás seznámil?", answers: ["Tomáš","Matteo","Rosťa","Maya"], correct: 1 },
+  { question: "Jaká je naše oblíbená hra?", answers: ["UNO","Prší","POKER","257"], correct: 3 },
+  { question: "Z čeho má Anička největší strach?", answers: ["Voda","Tma","Výšky","P. uč. Říčař"], correct: 2 },
+];
+let currentQuestion=0, score=0, streak=0, timeLeft=7, timer;
+
+function loadQuestion(){
+  clearInterval(timer);
+  timeLeft=7;
+  document.getElementById('time-left').textContent = timeLeft;
+  const q = quizQuestions[currentQuestion];
+  document.getElementById('quiz-question').textContent = q.question;
+  const answersDiv = document.getElementById('quiz-answers');
+  answersDiv.innerHTML='';
+  q.answers.forEach((ans,i)=>{
+    const btn = document.createElement('button');
+    btn.textContent = ans;
+    btn.classList.add('quiz-answer');
+    btn.onclick = ()=>checkAnswer(i);
+    answersDiv.appendChild(btn);
+  });
+  timer = setInterval(()=>{
+    timeLeft--;
+    document.getElementById('time-left').textContent = timeLeft;
+    if(timeLeft<=0){
+      streak=0;
+      currentQuestion=(currentQuestion+1)%quizQuestions.length;
+      loadQuestion();
+    }
+  },1000);
+}
+
+function checkAnswer(index){
+  clearInterval(timer);
+  if(index === quizQuestions[currentQuestion].correct){ score++; streak++; }
+  else{ streak=0; }
+  document.getElementById('score').textContent=`Skóre: ${score} | Streak: ${streak} | Čas: ${timeLeft}s`;
+  currentQuestion=(currentQuestion+1)%quizQuestions.length;
+  loadQuestion();
+}
+
+loadQuestion();
+
+// ---------- Countdown ----------
+function updateCountdown(){
+  const targetDate=new Date("2026-09-23T00:00:00");
+  const now=new Date();
+  let diff=targetDate-now;
+  if(diff<=0){ targetDate.setFullYear(targetDate.getFullYear()+1); diff=targetDate-now; }
+  const days=Math.floor(diff/(1000*60*60*24));
+  const hours=Math.floor((diff/(1000*60*60))%24);
+  const minutes=Math.floor((diff/(1000*60))%60);
+  const seconds=Math.floor((diff/1000)%60);
+  document.getElementById("countdown-text").textContent=
+    `${days} dnů ${hours}h ${minutes}m ${seconds}s do našeho výročí 💗`;
+}
+setInterval(updateCountdown,1000);
+updateCountdown();
+
+// ---------- padající srdce ----------
+function createHeart(){
+  const ns="http://www.w3.org/2000/svg";
+  const heart=document.createElementNS(ns,'svg');
+  const size=20+Math.random()*20;
+  heart.setAttribute("width",size);
+  heart.setAttribute("height",size);
+  heart.innerHTML=`<path fill="hsl(${Math.random()*50+330},100%,70%)" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5
+    2 5.42 4.42 3 7.5 3c1.74 0 3.41 0.81 4.5 2.09
+    C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5
+    c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>`;
+  heart.style.position='absolute';
+  heart.style.left=Math.random()*window.innerWidth+'px';
+  heart.style.top=window.innerHeight+'px';
+  document.body.appendChild(heart);
+  let y=window.innerHeight;
+  let x=parseFloat(heart.style.left);
+  let speed=1+Math.random()*2;
+  let angle=Math.random()*2*Math.PI;
+  function animate(){
+    y-=speed;
+    x+=Math.sin(angle)*0.5;
+    heart.style.top=y+'px';
+    heart.style.left=x+'px';
+    if(y<-50){ heart.remove(); } 
+    else requestAnimationFrame(animate);
+  }
+  animate();
+}
+setInterval(createHeart,150);
+
+// ---------- LIKE tlačítko ----------
+const likeBtn = document.getElementById("likeBtn");
+let holdTime=0;
+let holdAnimation;
+
+likeBtn.addEventListener("mousedown", startHold);
+likeBtn.addEventListener("touchstart", startHold);
+
+likeBtn.addEventListener("mouseup", endHold);
+likeBtn.addEventListener("mouseleave", endHold);
+likeBtn.addEventListener("touchend", endHold);
+
+function startHold(e){
+  e.preventDefault();
+  holdTime=0;
+  holdAnimation=requestAnimationFrame(stepHold);
+}
+
+function stepHold(){
+  holdTime+=16;
+  let scale=1 + (holdTime/5000);
+  let shake=Math.sin(holdTime/100)*0.05;
+  likeBtn.style.transform=`scale(${scale}) rotate(${shake}rad)`;
+  if(holdTime>=5000){
+    sendLike();
+    cancelAnimationFrame(holdAnimation);
+    likeBtn.style.transform="scale(1) rotate(0)";
+  } else {
+    holdAnimation=requestAnimationFrame(stepHold);
+  }
+}
+
+function endHold(){
+  cancelAnimationFrame(holdAnimation);
+  likeBtn.style.transform="scale(1) rotate(0)";
+  holdTime=0;
+}
+
+function sendLike(){
+  const status=document.getElementById("likeStatus");
+  status.textContent="💗 SRDÍČKO posláno!";
+  status.style.opacity=1;
+  setTimeout(()=>{status.style.opacity=0;},2000);
+  // zde by byl kód pro poslání notifikace druhé osobě (server/WebSocket)
+}
+</script>
+</body>
+</html>
